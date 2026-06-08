@@ -5,3 +5,4 @@
 - 2026-06-08T11:00:00+08:00 — 配置 application-dev.yml，Druid 监控页面 /druid/*
 - 2026-06-08T14:00:00+08:00 — 12 张表 DDL：t_user/t_course/t_video/t_courseware/t_homework 等
 - 2026-06-08T15:30:00+08:00 — MyBatisPlusConfig.java，分页拦截器，逻辑删除
+- 2026-06-08T16:00:00+08:00 — User 实体映射 t_user，UserMapper 基础 CRUD
