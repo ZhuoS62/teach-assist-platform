@@ -3,3 +3,4 @@
 ## 2026-06-08 — 项目初始化
 - 2026-06-08T10:30:00+08:00 — 添加 Spring Boot 3.0.5 依赖，配置 Maven 项目结构
 - 2026-06-08T11:00:00+08:00 — 配置 application-dev.yml，Druid 监控页面 /druid/*
+- 2026-06-08T14:00:00+08:00 — 12 张表 DDL：t_user/t_course/t_video/t_courseware/t_homework 等
