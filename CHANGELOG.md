@@ -13,3 +13,4 @@
 - 2026-06-09T14:00:00+08:00 — 解析 Bearer Token，注入 userId/role 到 request attribute
 - 2026-06-09T15:00:00+08:00 — WebMvcConfig，排除 /auth/login、/auth/register
 - 2026-06-09T16:00:00+08:00 — LoginView.vue，Axios 拦截器自动加 Token
+- 2026-06-09T17:00:00+08:00 — auth store，token/role 持久化 localStorage
