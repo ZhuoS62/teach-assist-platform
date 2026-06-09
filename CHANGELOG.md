@@ -9,3 +9,4 @@
 - 2026-06-08T17:00:00+08:00 — Vue 3.4 + TypeScript + Vite 5，安装依赖
 - 2026-06-09T09:00:00+08:00 — AuthController.register，MD5 密码加密，参数校验
 - 2026-06-09T10:00:00+08:00 — AuthController.login，jjwt 0.12.3 签发 Token
+- 2026-06-09T11:00:00+08:00 — Token 生成、解析、有效期 7 天
