@@ -14,3 +14,4 @@
 - 2026-06-09T15:00:00+08:00 — WebMvcConfig，排除 /auth/login、/auth/register
 - 2026-06-09T16:00:00+08:00 — LoginView.vue，Axios 拦截器自动加 Token
 - 2026-06-09T17:00:00+08:00 — auth store，token/role 持久化 localStorage
+- 2026-06-10T09:00:00+08:00 — 教师端/学生端路由分组，角色校验与跳转
