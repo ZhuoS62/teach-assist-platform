@@ -20,3 +20,4 @@
 - 2026-06-10T14:00:00+08:00 — GlobalExceptionHandler，BusinessException
 - 2026-06-10T15:00:00+08:00 — CourseController CRUD，课程创建/编辑/列表
 - 2026-06-10T16:00:00+08:00 — 加入课程、退出课程、我的课程列表
+- 2026-06-10T17:00:00+08:00 — CoursesView，教师创建课程、学生加入课程
