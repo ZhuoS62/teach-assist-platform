@@ -25,3 +25,4 @@
 - 2026-06-11T10:00:00+08:00 — FileController，Content-Disposition 设置
 - 2026-06-11T11:00:00+08:00 — WebMvcConfig，file:absolutePath 映射 /files/**
 - 2026-06-11T14:00:00+08:00 — Swagger UI /swagger-ui.html，API 分组
+- 2026-06-11T15:00:00+08:00 — VideosView，上传视频，自动获取时长
