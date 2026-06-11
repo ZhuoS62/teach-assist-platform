@@ -23,3 +23,4 @@
 - 2026-06-10T17:00:00+08:00 — CoursesView，教师创建课程、学生加入课程
 - 2026-06-11T09:00:00+08:00 — FileServiceImpl，UUID 防冲突，100MB 限制
 - 2026-06-11T10:00:00+08:00 — FileController，Content-Disposition 设置
+- 2026-06-11T11:00:00+08:00 — WebMvcConfig，file:absolutePath 映射 /files/**
