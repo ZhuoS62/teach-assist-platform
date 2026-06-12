@@ -29,3 +29,4 @@
 - 2026-06-12T09:00:00+08:00 — VideoController，分页查询、上传、删除
 - 2026-06-12T10:00:00+08:00 — CoursewareController，课件上传下载
 - 2026-06-12T11:00:00+08:00 — CoursewareView，文件下载 API 路由
+- 2026-06-12T14:00:00+08:00 — HomeworkController，发布作业、查看列表
