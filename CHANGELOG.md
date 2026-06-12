@@ -27,3 +27,4 @@
 - 2026-06-11T14:00:00+08:00 — Swagger UI /swagger-ui.html，API 分组
 - 2026-06-11T15:00:00+08:00 — VideosView，上传视频，自动获取时长
 - 2026-06-12T09:00:00+08:00 — VideoController，分页查询、上传、删除
+- 2026-06-12T10:00:00+08:00 — CoursewareController，课件上传下载
