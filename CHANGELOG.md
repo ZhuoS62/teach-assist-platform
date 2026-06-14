@@ -35,3 +35,4 @@
 - 2026-06-13T14:00:00+08:00 — AttendanceController，发起签到、签到码
 - 2026-06-14T09:00:00+08:00 — AttendanceView，输入签到码打卡
 - 2026-06-14T10:00:00+08:00 — Record<attendanceId,string> 隔离 v-model
+- 2026-06-14T14:00:00+08:00 — WebMvcConfig 相对路径改绝对路径
