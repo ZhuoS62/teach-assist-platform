@@ -37,3 +37,4 @@
 - 2026-06-14T10:00:00+08:00 — Record<attendanceId,string> 隔离 v-model
 - 2026-06-14T14:00:00+08:00 — WebMvcConfig 相对路径改绝对路径
 - 2026-06-15T09:00:00+08:00 — Content-Disposition: attachment 正确设置
+- 2026-06-15T10:00:00+08:00 — fileApi.upload 自动填入 attachmentUrl
