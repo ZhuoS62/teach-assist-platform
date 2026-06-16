@@ -40,3 +40,4 @@
 - 2026-06-15T10:00:00+08:00 — fileApi.upload 自动填入 attachmentUrl
 - 2026-06-16T09:00:00+08:00 — startTime.plusHours(1) 过期校验
 - 2026-06-16T10:00:00+08:00 — NORMAL→成功，绿色反馈 3 秒消失
+- 2026-06-16T14:00:00+08:00 — batch query t_user 填充 studentName
