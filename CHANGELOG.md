@@ -38,3 +38,4 @@
 - 2026-06-14T14:00:00+08:00 — WebMvcConfig 相对路径改绝对路径
 - 2026-06-15T09:00:00+08:00 — Content-Disposition: attachment 正确设置
 - 2026-06-15T10:00:00+08:00 — fileApi.upload 自动填入 attachmentUrl
+- 2026-06-16T09:00:00+08:00 — startTime.plusHours(1) 过期校验
