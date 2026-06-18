@@ -43,3 +43,4 @@
 - 2026-06-16T14:00:00+08:00 — batch query t_user 填充 studentName
 - 2026-06-17T09:00:00+08:00 — Homework.attachmentUrl 存储上传文件
 - 2026-06-17T10:00:00+08:00 — video.onloadedmetadata 读取 duration
+- 2026-06-18T09:00:00+08:00 — Collections.shuffle + 环形分配算法
