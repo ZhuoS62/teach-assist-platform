@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><style>
+body{font-family:Monaco,monospace;font-size:13px;background:#ffffff;color:#1e1e1e;padding:12px 18px;margin:0}
+.kw{color:#0000ff}.str{color:#a31515}.cm{color:#6a9955}.fn{color:#795e26}.num{color:#098658}.tp{color:#267f99}
+.an{color:#c586c0}.pn{color:#9cdcfe}.co{color:#008000}
+</style></head><body><pre>
+<span class="co">// FileServiceImpl.java - 文件上传（视频/课件/作业共用）</span>
+<span class="kw">@Service</span>
+<span class="kw">public class</span> <span class="tp">FileServiceImpl</span> <span class="kw">implements</span> <span class="tp">FileService</span> {
+
+    <span class="kw">@Value</span>(<span class="str">"${file.upload-dir:uploads/}"</span>)
+    <span class="kw">private</span> <span class="tp">String</span> <span class="fn">uploadDir</span>;
+
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="tp">String</span> <span class="fn">upload</span>(<span class="tp">MultipartFile</span> file) {
+        <span class="kw">if</span> (file.isEmpty()) {
+            <span class="kw">throw new</span> <span class="tp">BusinessException</span>(<span class="str">"文件不能为空"</span>);
+        }
+        <span class="kw">if</span> (file.getSize() &gt; <span class="tp">Constants</span>.MAX_FILE_SIZE) {
+            <span class="kw">throw new</span> <span class="tp">BusinessException</span>(<span class="str">"文件大小超过限制(100MB)"</span>);
+        }
+        <span class="kw">try</span> {
+            <span class="tp">Path</span> uploadPath = <span class="tp">Paths</span>.get(uploadDir);
+            <span class="kw">if</span> (!<span class="tp">Files</span>.exists(uploadPath)) {
+                <span class="tp">Files</span>.createDirectories(uploadPath);
+            }
+            <span class="tp">String</span> originalName = file.getOriginalFilename();
+            <span class="tp">String</span> extension = <span class="str">""</span>;
+            <span class="kw">if</span> (originalName != <span class="kw">null</span> &amp;&amp; originalName.contains(<span class="str">"."</span>)) {
+                extension = originalName.substring(originalName.lastIndexOf(<span class="str">"."</span>));
+            }
+            <span class="tp">String</span> storedName = <span class="tp">UUID</span>.randomUUID() + extension;
+            <span class="tp">Path</span> targetPath = uploadPath.resolve(storedName);
+            <span class="tp">Files</span>.copy(file.getInputStream(), targetPath, <span class="tp">StandardCopyOption</span>.REPLACE_EXISTING);
+            <span class="kw">return</span> <span class="str">"/files/"</span> + storedName;
+        } <span class="kw">catch</span> (<span class="tp">IOException</span> e) {
+            <span class="kw">throw new</span> <span class="tp">BusinessException</span>(<span class="str">"文件上传失败: "</span> + e.getMessage());
+        }
+    }
+}
+</pre></body></html>

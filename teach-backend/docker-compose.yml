@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: teach-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql-data:/var/lib/mysql
+    networks:
+      - teach-network
+
+  app:
+    build: .
+    container_name: teach-app
+    depends_on:
+      - mysql
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+    volumes:
+      - upload-data:/app/uploads
+    networks:
+      - teach-network
+
+volumes:
+  mysql-data:
+  upload-data:
+
+networks:
+  teach-network:
+    driver: bridge

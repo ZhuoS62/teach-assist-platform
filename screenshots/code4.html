@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><style>
+body{font-family:Monaco,monospace;font-size:12.5px;background:#ffffff;color:#1e1e1e;padding:12px 18px;margin:0}
+.kw{color:#0000ff}.str{color:#a31515}.fn{color:#795e26}.num{color:#098658}.tp{color:#267f99}.co{color:#008000}.at{color:#af00db}
+</style></head><body><pre>
+<span class="co">// PeerReviewServiceImpl.java - 互改作业（环形随机分配）</span>
+<span class="kw">@Service</span> <span class="kw">@RequiredArgsConstructor</span>
+<span class="kw">public class</span> <span class="tp">PeerReviewServiceImpl</span> <span class="kw">implements</span> <span class="tp">PeerReviewService</span> {
+
+    <span class="kw">private final</span> <span class="tp">PeerReviewMapper</span> peerReviewMapper;
+    <span class="kw">private final</span> <span class="tp">HomeworkSubmissionMapper</span> submissionMapper;
+
+    <span class="co">// ====== ① 环形随机分配 ======</span>
+    <span class="kw">@Override @Transactional</span>
+    <span class="kw">public void</span> <span class="fn">assignReviews</span>(<span class="tp">Long</span> homeworkId, <span class="tp">Long</span> teacherId) {
+        <span class="tp">Homework</span> hw = homeworkMapper.selectById(homeworkId);
+        <span class="kw">if</span> (hw.getEnablePeerReview() != <span class="num">1</span>)
+            <span class="kw">throw new</span> <span class="tp">BusinessException</span>(<span class="str">"该作业未开启互改"</span>);
+
+        <span class="tp">List</span>&lt;<span class="tp">HomeworkSubmission</span>&gt; submissions = submissionMapper.selectList(wrapper);
+        <span class="kw">if</span> (submissions.size() &lt; <span class="num">2</span>)
+            <span class="kw">throw new</span> <span class="tp">BusinessException</span>(<span class="str">"提交人数不足，无法互改"</span>);
+
+        <span class="co">// 提取学生ID → 随机打乱 → 环形分配 (i → i+1, 最后一人→第一人)</span>
+        <span class="tp">List</span>&lt;<span class="tp">Long</span>&gt; studentIds = submissions.stream()
+            .map(<span class="tp">HomeworkSubmission</span>::getStudentId).collect(<span class="tp">Collectors</span>.toList());
+        <span class="tp">Collections</span>.shuffle(studentIds);             <span class="co">// 随机打乱</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; studentIds.size(); i++) {
+            <span class="tp">PeerReview</span> review = <span class="kw">new</span> <span class="tp">PeerReview</span>();
+            review.setReviewerId(studentIds.get(i));            <span class="co">// 批改人</span>
+            review.setRevieweeId(studentIds.get((i+<span class="num">1</span>) % studentIds.size())); <span class="co">// 被批改人</span>
+            peerReviewMapper.insert(review);
+        }
+    }
+
+    <span class="co">// ====== ② 学生提交互改评分 ======</span>
+    <span class="kw">public</span> <span class="tp">PeerReview</span> <span class="fn">submitReview</span>(<span class="tp">PeerReview</span> review) {
+        <span class="tp">PeerReview</span> existing = peerReviewMapper.selectById(review.getId());
+        existing.setScore(review.getScore());
+        existing.setComment(review.getComment());
+        existing.setReviewTime(<span class="tp">LocalDateTime</span>.now());
+        peerReviewMapper.updateById(existing);
+        <span class="co">// 同步更新作业提交分数</span>
+        <span class="tp">HomeworkSubmission</span> sub = submissionMapper.selectById(existing.getSubmissionId());
+        <span class="kw">if</span> (sub != <span class="kw">null</span>) { sub.setScore(review.getScore()); submissionMapper.updateById(sub); }
+        <span class="kw">return</span> existing;
+    }
+}
+</pre></body></html>

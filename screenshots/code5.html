@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><style>
+body{font-family:Monaco,monospace;font-size:12px;background:#ffffff;color:#1e1e1e;padding:12px 18px;margin:0}
+.kw{color:#0000ff}.str{color:#a31515}.fn{color:#795e26}.num{color:#098658}.tp{color:#267f99}.co{color:#008000}.at{color:#af00db}
+</style></head><body><pre>
+<span class="co">// GradeServiceImpl.java - 成绩计算（作业×0.7 + 签到率×0.3）</span>
+<span class="kw">@Service</span> <span class="kw">@RequiredArgsConstructor</span>
+<span class="kw">public class</span> <span class="tp">GradeServiceImpl</span> <span class="kw">implements</span> <span class="tp">GradeService</span> {
+
+    <span class="kw">@Override @Transactional</span>
+    <span class="kw">public void</span> <span class="fn">calculateGrades</span>(<span class="tp">Long</span> courseId) {
+        <span class="co">// 1. 查所有选课学生</span>
+        <span class="tp">List</span>&lt;<span class="tp">CourseStudent</span>&gt; students = courseStudentMapper.selectList(csWrapper);
+        <span class="co">// 2. 查课程所有作业ID、签到ID</span>
+        <span class="tp">List</span>&lt;<span class="tp">Long</span>&gt; homeworkIds = homeworkMapper.selectList(hwWrapper)
+                .stream().map(<span class="tp">Homework</span>::getId).toList();
+        <span class="tp">List</span>&lt;<span class="tp">Long</span>&gt; attendanceIds = attendanceMapper.selectList(attWrapper)
+                .stream().map(<span class="tp">Attendance</span>::getId).toList();
+
+        <span class="kw">for</span> (<span class="tp">CourseStudent</span> cs : students) {
+            <span class="tp">Long</span> studentId = cs.getStudentId();
+
+            <span class="co">// 3. 作业平均分 = 所有作业得分总和 ÷ 作业总数</span>
+            <span class="kw">int</span> sum = submissions.stream()
+                    .mapToInt(s -&gt; s.getScore() != <span class="kw">null</span> ? s.getScore() : <span class="num">0</span>).sum();
+            <span class="tp">BigDecimal</span> hwAvg = <span class="tp">BigDecimal</span>.valueOf((<span class="kw">double</span>) sum / homeworkIds.size())
+                    .setScale(<span class="num">2</span>, <span class="tp">RoundingMode</span>.HALF_UP);
+
+            <span class="co">// 4. 签到率 = 签到次数 ÷ 总签到次数 × 100%</span>
+            <span class="kw">long</span> checkCount = attendanceRecordMapper.selectCount(recWrapper);
+            <span class="tp">BigDecimal</span> attRate = <span class="tp">BigDecimal</span>.valueOf(
+                    (<span class="kw">double</span>) checkCount / attendanceIds.size() * <span class="num">100</span>);
+
+            <span class="co">// 5. 最终成绩 = 作业×0.7 + 签到率×0.3</span>
+            <span class="tp">BigDecimal</span> finalScore = hwAvg.multiply(<span class="tp">BigDecimal</span>.valueOf(<span class="num">0.7</span>))
+                    .add(attRate.multiply(<span class="tp">BigDecimal</span>.valueOf(<span class="num">0.3</span>)))
+                    .setScale(<span class="num">2</span>, <span class="tp">RoundingMode</span>.HALF_UP);
+
+            <span class="co">// 6. INSERT 或 UPDATE t_grade</span>
+            <span class="tp">Grade</span> grade = gradeMapper.selectOne(gradeWrapper);
+            <span class="kw">if</span> (grade == <span class="kw">null</span>) { grade = <span class="kw">new</span> <span class="tp">Grade</span>(); gradeMapper.insert(grade); }
+            <span class="kw">else</span> { gradeMapper.updateById(grade); }
+            grade.setHomeworkScoreAvg(hwAvg);
+            grade.setAttendanceRate(attRate);
+            grade.setFinalScore(finalScore);
+        }
+    }
+}
+</pre></body></html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><style>
+body{font-family:Monaco,monospace;font-size:13px;background:#ffffff;color:#1e1e1e;padding:12px 18px;margin:0}
+.kw{color:#0000ff}.str{color:#a31515}.cm{color:#6a9955}.fn{color:#795e26}.num{color:#098658}.tp{color:#267f99}.co{color:#008000}.at{color:#af00db}
+</style></head><body><pre>
+<span class="co">// HomeworkServiceImpl.java - 作业发布与提交</span>
+<span class="kw">@Service</span>
+<span class="kw">@RequiredArgsConstructor</span>
+<span class="kw">public class</span> <span class="tp">HomeworkServiceImpl</span> <span class="kw">implements</span> <span class="tp">HomeworkService</span> {
+
+    <span class="kw">private final</span> <span class="tp">HomeworkMapper</span> homeworkMapper;
+    <span class="kw">private final</span> <span class="tp">HomeworkSubmissionMapper</span> submissionMapper;
+
+    <span class="co">// ====== 教师发布作业 ======</span>
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="tp">Homework</span> <span class="fn">publish</span>(<span class="tp">Homework</span> homework) {
+        homeworkMapper.insert(homework);
+        <span class="kw">return</span> homework;
+    }
+
+    <span class="co">// ====== 学生提交作业 ======</span>
+    <span class="kw">@Override</span>
+    <span class="kw">public</span> <span class="tp">HomeworkSubmission</span> <span class="fn">submit</span>(<span class="tp">HomeworkSubmission</span> submission) {
+        <span class="tp">Homework</span> homework = homeworkMapper.selectById(submission.getHomeworkId());
+        <span class="kw">if</span> (homework == <span class="kw">null</span>) {
+            <span class="kw">throw new</span> <span class="tp">BusinessException</span>(<span class="num">404</span>, <span class="str">"作业不存在"</span>);
+        }
+        <span class="kw">if</span> (homework.getDeadline() != <span class="kw">null</span>
+                &amp;&amp; <span class="tp">LocalDateTime</span>.now().isAfter(homework.getDeadline())) {
+            <span class="kw">throw new</span> <span class="tp">BusinessException</span>(<span class="str">"作业已截止提交"</span>);
+        }
+        <span class="co">// 防重复提交</span>
+        <span class="kw">if</span> (submissionMapper.selectCount(wrapper) &gt; <span class="num">0</span>) {
+            <span class="kw">throw new</span> <span class="tp">BusinessException</span>(<span class="str">"已提交过该作业"</span>);
+        }
+        submission.setSubmitTime(<span class="tp">LocalDateTime</span>.now());
+        submission.setStatus(<span class="num">1</span>);
+        submissionMapper.insert(submission);
+        <span class="kw">return</span> submission;
+    }
+}
+</pre></body></html>

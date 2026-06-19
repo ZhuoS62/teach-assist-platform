@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><style>
+body{font-family:Monaco,monospace;font-size:12.5px;background:#ffffff;color:#1e1e1e;padding:12px 18px;margin:0}
+.kw{color:#0000ff}.str{color:#a31515}.fn{color:#795e26}.num{color:#098658}.tp{color:#267f99}.co{color:#008000}.at{color:#af00db}
+</style></head><body><pre>
+<span class="co">// AttendanceServiceImpl.java - 签到完整流程</span>
+<span class="kw">@Service</span> <span class="kw">@RequiredArgsConstructor</span>
+<span class="kw">public class</span> <span class="tp">AttendanceServiceImpl</span> <span class="kw">implements</span> <span class="tp">AttendanceService</span> {
+
+    <span class="kw">private final</span> <span class="tp">AttendanceMapper</span> attendanceMapper;
+    <span class="kw">private final</span> <span class="tp">AttendanceRecordMapper</span> recordMapper;
+    <span class="kw">private final</span> <span class="tp">UserMapper</span> userMapper;
+
+    <span class="co">// ① 教师发起签到</span>
+    <span class="kw">public</span> <span class="tp">Attendance</span> <span class="fn">start</span>(<span class="tp">Attendance</span> attendance) {
+        attendance.setStatus(<span class="num">1</span>);       <span class="co">// 1=进行中</span>
+        attendance.setStartTime(<span class="tp">LocalDateTime</span>.now());
+        attendanceMapper.insert(attendance);
+        <span class="kw">return</span> attendance;
+    }
+
+    <span class="co">// ② 学生打卡签到</span>
+    <span class="kw">public</span> <span class="tp">AttendanceRecord</span> <span class="fn">checkIn</span>(<span class="tp">Long</span> attId, <span class="tp">Long</span> stuId, <span class="tp">String</span> code) {
+        <span class="tp">Attendance</span> att = attendanceMapper.selectById(attId);
+        <span class="kw">if</span> (att == <span class="kw">null</span> || att.getStatus() != <span class="num">1</span>)
+            <span class="kw">throw new</span> <span class="tp">BusinessException</span>(<span class="str">"签到已结束或不存在"</span>);
+        <span class="co">// 签到码1小时后过期</span>
+        <span class="kw">if</span> (<span class="tp">LocalDateTime</span>.now().isAfter(att.getStartTime().plusHours(<span class="num">1</span>)))
+            <span class="kw">throw new</span> <span class="tp">BusinessException</span>(<span class="str">"签到码已过期（有效期1小时）"</span>);
+        <span class="kw">if</span> (!att.getCode().equals(code))
+            <span class="kw">throw new</span> <span class="tp">BusinessException</span>(<span class="str">"签到码错误"</span>);
+        <span class="co">// 唯一约束防重复</span>
+        <span class="kw">if</span> (recordMapper.selectCount(wrapper) &gt; <span class="num">0</span>)
+            <span class="kw">throw new</span> <span class="tp">BusinessException</span>(<span class="str">"已签到，请勿重复签到"</span>);
+        <span class="tp">AttendanceRecord</span> record = <span class="kw">new</span> <span class="tp">AttendanceRecord</span>();
+        record.setAttendanceId(attId);
+        record.setStudentId(stuId);
+        record.setCheckTime(<span class="tp">LocalDateTime</span>.now());
+        record.setStatus(<span class="str">"NORMAL"</span>);
+        recordMapper.insert(record);
+        <span class="kw">return</span> record;
+    }
+
+    <span class="co">// ③ 签到明细（含学生姓名）</span>
+    <span class="kw">public</span> <span class="tp">List</span>&lt;<span class="tp">AttendanceRecord</span>&gt; <span class="fn">listRecords</span>(<span class="tp">Long</span> attId) {
+        <span class="tp">List</span>&lt;<span class="tp">AttendanceRecord</span>&gt; records = recordMapper.selectList(wrapper);
+        <span class="co">// 批量查用户名 → 填充 studentName</span>
+        <span class="tp">Map</span>&lt;<span class="tp">Long</span>,<span class="tp">String</span>&gt; nameMap = userMapper.selectBatchIds(studentIds)
+            .stream().collect(<span class="tp">Collectors</span>.toMap(<span class="tp">User</span>::getId, <span class="tp">User</span>::getRealName));
+        records.forEach(r -&gt; r.setStudentName(nameMap.getOrDefault(r.getStudentId(),<span class="str">"未知"</span>)));
+        <span class="kw">return</span> records;
+    }
+
+    <span class="co">// ④ 教师结束签到</span>
+    <span class="kw">public void</span> <span class="fn">end</span>(<span class="tp">Long</span> attId) {
+        <span class="tp">Attendance</span> att = attendanceMapper.selectById(attId);
+        att.setStatus(<span class="num">0</span>);           <span class="co">// 0=已结束</span>
+        att.setEndTime(<span class="tp">LocalDateTime</span>.now());
+        attendanceMapper.updateById(att);
+    }
+}
+</pre></body></html>

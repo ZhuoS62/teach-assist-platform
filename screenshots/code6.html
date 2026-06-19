@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><style>
+body{font-family:Monaco,monospace;font-size:12.5px;background:#ffffff;color:#1e1e1e;padding:12px 18px;margin:0}
+.kw{color:#0000ff}.str{color:#a31515}.fn{color:#795e26}.num{color:#098658}.tp{color:#267f99}.co{color:#008000}.at{color:#af00db}
+</style></head><body><pre>
+<span class="co">// FileController.java - 文件下载（Content-Disposition解决.txt问题）</span>
+<span class="kw">@RestController</span>
+<span class="kw">@RequestMapping</span>(<span class="str">"/api/v1/files"</span>)
+<span class="kw">@RequiredArgsConstructor</span>
+<span class="kw">public class</span> <span class="tp">FileController</span> {
+
+    <span class="kw">private final</span> <span class="tp">FileService</span> fileService;
+
+    <span class="co">// 文件上传 → 返回 /files/uuid.ext</span>
+    <span class="kw">@PostMapping</span>(<span class="str">"/upload"</span>)
+    <span class="kw">public</span> <span class="tp">Result</span>&lt;<span class="tp">String</span>&gt; <span class="fn">upload</span>(<span class="kw">@RequestParam</span>(<span class="str">"file"</span>) <span class="tp">MultipartFile</span> file) {
+        <span class="kw">return</span> <span class="tp">Result</span>.ok(fileService.upload(file));
+    }
+
+    <span class="co">// 文件下载 → 设置 Content-Disposition 正确文件名</span>
+    <span class="kw">@GetMapping</span>(<span class="str">"/{filename}"</span>)
+    <span class="kw">public</span> <span class="tp">ResponseEntity</span>&lt;<span class="tp">Resource</span>&gt; <span class="fn">download</span>(<span class="kw">@PathVariable</span> <span class="tp">String</span> filename) {
+        <span class="tp">String</span> filePath = fileService.getFilePath(filename);
+        <span class="tp">Resource</span> resource = <span class="kw">new</span> <span class="tp">FileSystemResource</span>(<span class="kw">new</span> <span class="tp">File</span>(filePath));
+        <span class="kw">if</span> (!resource.exists()) {
+            <span class="kw">return</span> <span class="tp">ResponseEntity</span>.notFound().build();
+        }
+        <span class="kw">return</span> <span class="tp">ResponseEntity</span>.ok()
+                .contentType(<span class="tp">MediaType</span>.APPLICATION_OCTET_STREAM)
+                .header(<span class="tp">HttpHeaders</span>.CONTENT_DISPOSITION,
+                        <span class="str">"attachment; filename=\""</span> + filename + <span class="str">"\""</span>)
+                .body(resource);
+    }
+}
+
+<span class="co">// WebMvcConfig.java - 静态资源映射（视频播放用）</span>
+<span class="kw">@Override</span>
+<span class="kw">public void</span> <span class="fn">addResourceHandlers</span>(<span class="tp">ResourceHandlerRegistry</span> registry) {
+    <span class="tp">java.io.File</span> uploadDir = <span class="kw">new</span> <span class="tp">java.io.File</span>(<span class="str">"uploads"</span>);
+    <span class="tp">String</span> absolutePath = uploadDir.getAbsolutePath() + <span class="tp">java.io.File</span>.separator;
+    registry.addResourceHandler(<span class="str">"/files/**"</span>)
+            .addResourceLocations(<span class="str">"file:"</span> + absolutePath);
+}
+</pre></body></html>

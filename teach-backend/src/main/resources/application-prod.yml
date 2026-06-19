@@ -1,0 +1,26 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/teach_prod?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: ${MYSQL_USER:teach}
+    password: ${MYSQL_PASSWORD:TeachProd@2026}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 10
+      min-idle: 10
+      max-active: 50
+      max-wait: 60000
+      stat-view-servlet:
+        enabled: false
+
+file:
+  upload-dir: /opt/teach-platform/uploads/
+
+logging:
+  level:
+    com.example.demo: info
+  file:
+    name: /opt/teach-platform/logs/backend.log
