@@ -36,3 +36,6 @@ logs/
 # Environment
 .env
 .env.local
+
+# 可重建的 TypeScript 增量编译缓存
+*.tsbuildinfo

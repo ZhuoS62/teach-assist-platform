@@ -12,8 +12,8 @@ set -u
 
 # ---------- 路径定义 ----------
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BACKEND_DIR="$ROOT_DIR/teach-backend"
-FRONTEND_DIR="$ROOT_DIR/teach-frontend"
+BACKEND_DIR="$ROOT_DIR/backend"
+FRONTEND_DIR="$ROOT_DIR/frontend"
 BACKEND_JAR="$BACKEND_DIR/target/demo-springboot-1.0.0-SNAPSHOT.jar"
 LOG_DIR="$ROOT_DIR/logs"
 BACKEND_LOG="$LOG_DIR/backend.log"
@@ -70,7 +70,7 @@ check_env() {
 
   if [ ! -f "$BACKEND_JAR" ]; then
     err "后端 jar 不存在: $BACKEND_JAR"
-    err "请先用 IDE 或 Maven 构建 teach-web 模块"
+    err "请先运行 mvn -f backend/pom.xml clean package"
     failed=1
   fi
 

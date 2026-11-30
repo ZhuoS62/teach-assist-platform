@@ -29,7 +29,7 @@
 
 ```
 J2EE期末项目/
-├── teach-backend/                # Spring Boot 后端
+├── backend/                # Spring Boot 后端
 │   ├── src/main/java/com/example/demo/
 │   │   ├── controller/           # 10 个 REST 控制器
 │   │   ├── service/              # 业务逻辑层（接口 + 实现）
@@ -44,22 +44,27 @@ J2EE期末项目/
 │   │   ├── util/                 # JWT 工具类
 │   │   └── constant/             # 常量定义
 │   └── sql/init.sql              # 12 张表 DDL
-├── teach-frontend/               # Vue 3 前端
+├── frontend/               # Vue 3 前端
 │   └── src/
 │       ├── api/                  # 11 个 API 模块 + Axios 拦截器
 │       ├── router/               # 路由 + 导航守卫
 │       ├── stores/               # Pinia 认证状态
 │       ├── components/           # Layout 布局组件
 │       ├── types/                # 14 个 TS 接口
-│       └── views/
+│       └── features/
 │           ├── teacher/          # 教师端 8 页面
 │           ├── student/          # 学生端 8 页面
-│           └── common/           # AI 助手（共享）
+│           ├── auth/             # 登录与注册
+│           └── ai/               # AI 助手（共享）
 ├── run.sh                        # 一键启动脚本
 ├── screenshots/                  # 核心代码截图
 ├── 提示词记录.md                  # 19 组 AI 提示词
 └── 高校教辅平台-期末项目报告.docx   # 期末报告
 ```
+
+现有 Java 层按 `controller → service → mapper` 协作。前端路由按角色和功能加载 `features/` 页面，HTTP 请求继续由 `src/api/` 封装，公共布局保留在 `components/`。本次只调整代码组织，不改变 URL、接口、数据库或部署端口。
+
+从旧版更新：本地路径 `teach-backend/`、`teach-frontend/` 分别改为 `backend/`、`frontend/`。重新导入 IDE 中的后端 Maven 工程即可。根目录 `./run.sh` 用法不变。
 
 ## 核心功能
 
@@ -106,17 +111,17 @@ git clone https://github.com/ZhuoS62/teach-assist-platform.git
 cd teach-assist-platform
 
 # 2. 初始化数据库
-mysql -u root -p < teach-backend/sql/init.sql
+mysql -u root -p < backend/sql/init.sql
 
 # 3. 修改数据库密码
-# 编辑 teach-backend/src/main/resources/application-dev.yml
+# 编辑 backend/src/main/resources/application-dev.yml
 # 将 spring.datasource.password 改为你的 MySQL 密码
 
 # 4. 构建后端
-cd teach-backend && mvn clean package -DskipTests && cd ..
+cd backend && mvn clean package -DskipTests && cd ..
 
 # 5. 安装前端依赖
-cd teach-frontend && npm install && cd ..
+cd frontend && npm ci && cd ..
 
 # 6. 一键启动
 ./run.sh start
